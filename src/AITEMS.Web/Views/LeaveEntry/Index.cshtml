@@ -1,0 +1,43 @@
+@using AITEMS.Web.Models.Leave
+@model IReadOnlyList<AITEMS.Application.Leave.LeaveItem>
+@{
+    ViewData["Title"] = "Leave Entry";
+}
+
+<div class="page-card">
+    @{ ViewData["Export"] = true; }
+    <partial name="_ListToolbar" model='("Enter leave", Url.Action("Create")!, "Search by employee, leave type, status")' />
+
+    <div class="table-responsive">
+        <table class="table table-hover table-wide" id="listTable">
+            <thead>
+                <tr><th>Employee</th><th>Leave type</th><th>Dates</th><th class="text-end">Days</th><th>Reason</th><th>Status</th><th class="col-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr data-from="@item.From.ToString("yyyy-MM-dd")" data-to="@item.To.ToString("yyyy-MM-dd")">
+                        <td><div class="fw-semibold">@item.EmployeeName</div><div class="person-sub">@item.EmployeeCode</div></td>
+                        <td>@item.LeaveTypeName@if (item.EnteredByAdmin) { <div class="person-sub">Entered by admin</div> }</td>
+                        <td>@LeaveText.Dates(item)</td>
+                        <td class="text-end">@item.NumberOfDays.ToString("0.#")</td>
+                        <td class="cell-reason">@item.Reason</td>
+                        <td><partial name="_RequestStatus" model="(item.Status, item.DeclineReason, item.DecidedByName)" /></td>
+                        <td class="col-actions">
+                            @if (item.IsLive)
+                            {
+                                <div class="row-actions">
+                                    <button type="button" class="btn-icon edit" title="Edit" aria-label="Edit leave of @item.EmployeeName" data-modal-url="@Url.Action("Edit", new { id = item.Id })"><icon name="edit" /></button>
+                                    <form asp-action="Cancel" asp-route-id="@item.Id" method="post" data-confirm="Cancel the @item.LeaveTypeName of @item.EmployeeName for @LeaveText.Dates(item)?" data-confirm-label="Yes, cancel it">
+                                        <button type="submit" class="btn-icon delete" title="Cancel leave" aria-label="Cancel leave of @item.EmployeeName"><icon name="x" /></button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Count > 0 ? "hidden" : null)>No leave found.</p>
+</div>

@@ -1,0 +1,565 @@
+/* Login page - App Innovation Technologies theme.
+   Colours follow www.aitechindia.com: indigo-purple, magenta accent, lavender tints,
+   white rounded cards and the pink "network" lines of its dark sections. */
+:root {
+    --ait-indigo: #4d4877;
+    --ait-indigo-deep: #241f47;
+    --ait-purple: #5b2a86;
+    --ait-magenta: #c2187a;
+    --ait-lavender: #c4c1da;
+    --ait-mist: #f4f3fa;
+    --ait-ink: #2b2840;
+    --ait-muted: #757388;
+}
+
+body.ait-login-body,
+.ait-login {
+    font-family: Roboto, Poppins, "Segoe UI", Arial, sans-serif;
+}
+
+.ait-login {
+    min-height: 100vh;
+    display: flex;
+    background: var(--ait-mist);
+    color: var(--ait-ink);
+}
+
+/* ---------- left: brand panel ---------- */
+.ait-hero {
+    position: relative;
+    flex: 1 1 58%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4rem clamp(2rem, 6vw, 6rem);
+    color: #fff;
+    background:
+        radial-gradient(60rem 40rem at 85% 110%, rgba(194, 24, 122, .45), transparent 60%),
+        radial-gradient(40rem 30rem at -10% -10%, rgba(91, 42, 134, .7), transparent 60%),
+        linear-gradient(135deg, var(--ait-indigo-deep) 0%, var(--ait-indigo) 100%);
+}
+
+.ait-hero canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.ait-hero-inner {
+    position: relative;
+    max-width: 34rem;
+}
+
+.ait-eyebrow {
+    display: inline-block;
+    font-size: .78rem;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    padding: .4rem .9rem;
+    border: 1px solid rgba(255, 255, 255, .35);
+    border-radius: 999px;
+    color: rgba(255, 255, 255, .85);
+}
+
+.ait-hero h1 {
+    margin: 1.5rem 0 1rem;
+    font-size: clamp(2rem, 3.4vw, 3.1rem);
+    font-weight: 300;
+    line-height: 1.15;
+    letter-spacing: .01em;
+    color: #fff;
+}
+
+.ait-hero h1 strong {
+    font-weight: 700;
+    background: linear-gradient(90deg, #ff8fcb, #c9b8ff);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.ait-hero p.ait-lead {
+    font-size: 1.05rem;
+    font-weight: 300;
+    letter-spacing: .03em;
+    line-height: 1.7;
+    color: rgba(255, 255, 255, .8);
+    margin-bottom: 2.5rem;
+}
+
+.ait-features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.ait-features li {
+    padding: 1.1rem 1rem;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, .08);
+    border: 1px solid rgba(255, 255, 255, .16);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    font-size: .9rem;
+    letter-spacing: .03em;
+    color: rgba(255, 255, 255, .9);
+    transition: transform .25s ease, background .25s ease;
+}
+
+.ait-features li:hover {
+    transform: translateY(-4px);
+    background: rgba(255, 255, 255, .14);
+}
+
+.ait-features svg {
+    display: block;
+    width: 26px;
+    height: 26px;
+    margin-bottom: .7rem;
+    stroke: #ff9fd2;
+}
+
+.ait-features small {
+    display: block;
+    margin-top: .25rem;
+    font-size: .76rem;
+    color: rgba(255, 255, 255, .6);
+}
+
+/* ---------- right: sign-in panel ---------- */
+.ait-panel {
+    flex: 0 0 42%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.5rem 1rem;
+}
+
+.ait-card {
+    width: 100%;
+    max-width: 430px;
+    margin: auto 0;
+    padding: 2.5rem 2.25rem 2.25rem;
+    background: #fff;
+    border-radius: 22px;
+    border-top: 4px solid transparent;
+    background-image: linear-gradient(#fff, #fff), linear-gradient(90deg, var(--ait-magenta), var(--ait-indigo));
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: 0 24px 60px -24px rgba(77, 72, 119, .45), 0 2px 6px rgba(77, 72, 119, .08);
+}
+
+.ait-logo {
+    display: block;
+    width: 270px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto 1.75rem;
+}
+
+.ait-card h2 {
+    margin: 0;
+    font-size: 1.6rem;
+    font-weight: 500;
+    letter-spacing: .01em;
+    color: var(--ait-ink);
+    text-align: center;
+}
+
+.ait-sub {
+    margin: .4rem 0 1.6rem;
+    font-size: .92rem;
+    color: var(--ait-muted);
+    text-align: center;
+}
+
+.ait-login .alert {
+    margin-bottom: 1.2rem;
+    padding: .75rem 1rem;
+    border-radius: 12px;
+    font-size: .9rem;
+    text-align: center;
+}
+
+.ait-login .alert p {
+    margin: 0;
+}
+
+.ait-field {
+    margin-bottom: 1.15rem;
+}
+
+.ait-field label {
+    display: block;
+    margin-bottom: .4rem;
+    font-size: .74rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ait-indigo);
+}
+
+.ait-field label span {
+    color: var(--ait-magenta);
+}
+
+.ait-input {
+    position: relative;
+}
+
+.ait-input > svg {
+    position: absolute;
+    left: 14px;
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    transform: translateY(-50%);
+    stroke: #9a97b3;
+    pointer-events: none;
+    transition: stroke .2s ease;
+}
+
+.ait-input input {
+    width: 100%;
+    height: 50px;
+    padding: 0 46px;
+    font-size: .98rem;
+    color: var(--ait-ink);
+    background: var(--ait-mist);
+    border: 1.5px solid transparent;
+    border-radius: 12px;
+    outline: none;
+    transition: border-color .2s ease, box-shadow .2s ease, background .2s ease;
+}
+
+.ait-input input::placeholder {
+    font-family: inherit;
+    font-size: .92rem;
+    color: #a3a1b5;
+}
+
+.ait-input input:focus {
+    background: #fff;
+    border-color: var(--ait-indigo);
+    box-shadow: 0 0 0 4px rgba(77, 72, 119, .14);
+}
+
+.ait-input:focus-within > svg {
+    stroke: var(--ait-magenta);
+}
+
+.ait-input input[type="password"]::-ms-reveal {
+    display: none;
+}
+
+.ait-eye {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: pointer;
+}
+
+.ait-eye:hover,
+.ait-eye:focus-visible {
+    background: rgba(77, 72, 119, .1);
+    outline: none;
+}
+
+.ait-eye[aria-pressed="true"] img { opacity: 1; }
+
+.ait-eye img {
+    width: 21px;
+    opacity: .7;
+}
+
+.ait-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: .2rem 0 1.6rem;
+    font-size: .88rem;
+}
+
+.ait-row label {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    color: var(--ait-muted);
+    cursor: pointer;
+}
+
+.ait-row input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--ait-indigo);
+}
+
+.ait-login a {
+    color: var(--ait-purple);
+    text-decoration: none;
+}
+
+.ait-login a:hover {
+    color: var(--ait-magenta);
+    text-decoration: underline;
+}
+
+.ait-btn {
+    width: 100%;
+    height: 52px;
+    border: 0;
+    border-radius: 12px;
+    font-size: .95rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: #fff;
+    background: linear-gradient(90deg, var(--ait-magenta) 0%, var(--ait-purple) 50%, var(--ait-indigo) 100%);
+    background-size: 180% 100%;
+    box-shadow: 0 12px 24px -12px rgba(91, 42, 134, .8);
+    cursor: pointer;
+    transition: background-position .4s ease, transform .15s ease, box-shadow .2s ease;
+}
+
+.ait-btn:hover {
+    background-position: 100% 0;
+    box-shadow: 0 16px 28px -12px rgba(91, 42, 134, .9);
+}
+
+.ait-btn:active {
+    transform: translateY(1px);
+}
+
+.ait-btn:focus-visible {
+    outline: 3px solid rgba(194, 24, 122, .35);
+    outline-offset: 2px;
+}
+
+.ait-footer {
+    margin: 1.5rem 0 0;
+    font-size: .8rem;
+    color: var(--ait-muted);
+    text-align: center;
+}
+
+.ait-mobile-title {
+    display: none;
+}
+
+/* ---------- small screens: form only ---------- */
+@media (max-width: 991.98px) {
+    .ait-hero {
+        display: none;
+    }
+
+    .ait-panel {
+        flex: 1 1 100%;
+        max-width: none;
+        background:
+            radial-gradient(30rem 20rem at 100% 0, rgba(194, 24, 122, .12), transparent 60%),
+            var(--ait-mist);
+    }
+
+    .ait-mobile-title {
+        display: block;
+        margin: 0 0 1.2rem;
+        font-size: .78rem;
+        letter-spacing: .22em;
+        text-transform: uppercase;
+        text-align: center;
+        color: var(--ait-indigo);
+    }
+}
+
+@media (max-width: 480px) {
+    .ait-card {
+        padding: 2rem 1.25rem 1.75rem;
+        border-radius: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ait-features li,
+    .ait-btn {
+        transition: none;
+    }
+}
+
+/* ---------- password pages: one centred card on the brand background ---------- */
+.ait-center {
+    position: relative;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1rem;
+    overflow: hidden;
+    background:
+        radial-gradient(60rem 40rem at 85% 110%, rgba(194, 24, 122, .45), transparent 60%),
+        radial-gradient(40rem 30rem at -10% -10%, rgba(91, 42, 134, .7), transparent 60%),
+        linear-gradient(135deg, var(--ait-indigo-deep) 0%, var(--ait-indigo) 100%);
+}
+
+.ait-center > canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.ait-center .ait-card {
+    position: relative;
+    margin: 0;
+    box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .55);
+}
+
+.ait-center .ait-footer {
+    position: relative;
+    color: rgba(255, 255, 255, .7);
+}
+
+.ait-center .ait-footer a {
+    color: #fff;
+}
+
+.ait-input.ait-plain input,
+.ait-static {
+    padding-left: 16px;
+}
+
+.ait-static {
+    display: flex;
+    align-items: center;
+    min-height: 50px;
+    padding-right: 16px;
+    font-size: .98rem;
+    color: var(--ait-ink);
+    background: #eceaf5;
+    border-radius: 12px;
+    word-break: break-all;
+}
+
+.ait-eye-img {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 21px;
+    transform: translateY(-50%);
+    opacity: .7;
+    cursor: pointer;
+}
+
+a.ait-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.ait-login a.ait-btn:hover {
+    color: #fff;
+    text-decoration: none;
+}
+
+.ait-btn:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+.ait-form-gap {
+    margin-top: 1.6rem;
+}
+
+.ait-back {
+    margin: 1.3rem 0 0;
+    font-size: .88rem;
+    text-align: center;
+}
+
+.ait-tick {
+    display: block;
+    width: 200px;
+    max-width: 70%;
+    height: auto;
+    margin: .5rem auto 1rem;
+}
+
+.ait-note {
+    margin: 0 0 1.6rem;
+    font-size: 1.05rem;
+    font-weight: 500;
+    text-align: center;
+    color: var(--ait-indigo);
+}
+
+/* ---------- additions for the combined app ---------- */
+.ait-error,
+.ait-error.field-validation-error {
+    display: block;
+    margin-top: .3rem;
+    font-size: .8rem;
+    color: #b3134f;
+}
+
+.ait-error:empty {
+    display: none;
+}
+
+.ait-hint {
+    margin: -.2rem 0 0;
+    font-size: .8rem;
+    line-height: 1.45;
+    color: var(--ait-muted);
+}
+
+a.ait-btn {
+    display: block;
+    text-align: center;
+    text-decoration: none;
+}
+
+.ait-card .alert {
+    font-size: .88rem;
+    padding: .6rem .85rem;
+    border-radius: 10px;
+}
+
+.ait-card .alert ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.validation-summary-valid {
+    display: none;
+}
+
+/* A field that is shown but cannot be changed (the user name on the reset page). */
+.ait-input input[readonly] {
+    background: #eceaf3;
+    color: var(--ait-muted, #6b6880);
+    cursor: not-allowed;
+}
+.ait-input input[readonly]:focus {
+    background: #eceaf3;
+    border-color: transparent;
+    box-shadow: none;
+}
+.ait-hint-field { display: block; margin: 6px 2px 0; text-align: left; }

@@ -1,0 +1,37 @@
+@using AITEMS.Domain.Enums
+@using AITEMS.Web.Models.Dashboard
+@model IReadOnlyList<AITEMS.Application.Notifications.NotificationItem>
+@inject AITEMS.Application.Abstractions.IClock Clock
+@{
+    ViewData["Title"] = "Notifications";
+    var now = Clock.Now;
+}
+
+<div class="page-card">
+    <div class="list-toolbar">
+        <h2 class="page-card-title mb-0">@Model.Count(n => !n.IsRead) unread</h2>
+        @if (Model.Any(n => !n.IsRead))
+        {
+            <form asp-action="MarkAllRead" method="post" class="ms-auto">
+                <input type="hidden" name="returnUrl" value="@Url.Action("Index")" />
+                <button type="submit" class="btn btn-outline-primary btn-sm">Mark all as read</button>
+            </form>
+        }
+    </div>
+
+    <ul class="notice-list">
+        @foreach (var item in Model)
+        {
+            <li>
+                <a class="notice @(item.IsRead ? "" : "unread")" asp-action="Open" asp-route-id="@item.Id">
+                    <span class="notice-icon"><icon name="@(item.Kind == NotificationKind.LeaveRequest ? "calendar-check" : "clock")" /></span>
+                    <span class="notice-text">
+                        <span class="notice-message">@item.Message</span>
+                        <span class="notice-time">@TimeText.Ago(item.CreatedAt, now)@(item.SenderName is null ? "" : " · " + item.SenderName)</span>
+                    </span>
+                </a>
+            </li>
+        }
+    </ul>
+    <p class="list-empty" @(Model.Count > 0 ? "hidden" : null)>You have no notifications yet.</p>
+</div>

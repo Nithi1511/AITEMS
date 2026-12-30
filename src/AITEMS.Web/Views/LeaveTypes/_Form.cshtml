@@ -1,0 +1,38 @@
+@using AITEMS.Domain.Enums
+@model AITEMS.Web.Models.Masters.LeaveTypeFormModel
+@{
+    var isNew = Model.Id is null;
+}
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" novalidate>
+    <div class="modal-header">
+        <h2 class="modal-title-ait">@(isNew ? "Add leave type" : "Edit leave type")</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <div class="mb-3">
+            <label asp-for="Name" class="form-label">Leave type name <span class="req">*</span></label>
+            <input asp-for="Name" class="form-control" maxlength="48" autocomplete="off" data-autofocus />
+            <span asp-validation-for="Name" class="text-danger small"></span>
+        </div>
+        <div class="row g-3">
+            <div class="col-sm-6">
+                <label asp-for="DaysAllowed" class="form-label">Number of days <span class="req">*</span></label>
+                <input asp-for="DaysAllowed" class="form-control" type="number" inputmode="numeric" />
+                <span asp-validation-for="DaysAllowed" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6">
+                <label asp-for="Period" class="form-label">Effective period <span class="req">*</span></label>
+                <select asp-for="Period" class="form-select" asp-items="Html.GetEnumSelectList<LeavePeriod>()">
+                    <option value="">Choose</option>
+                </select>
+                <span asp-validation-for="Period" class="text-danger small"></span>
+            </div>
+        </div>
+        <p class="form-text mb-0 mt-3">Yearly: the days are for the whole year. Monthly: the days are added every month.</p>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">@(isNew ? "Add" : "Save")</button>
+    </div>
+</form>

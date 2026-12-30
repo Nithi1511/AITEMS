@@ -1,0 +1,20 @@
+@model AITEMS.Web.Models.Requests.DeclineFormModel
+@* Popup asking why a request is declined. Shared by leave and permission approvals. *@
+<form asp-action="Decline" asp-route-id="@Model.Id" method="post" novalidate>
+    <div class="modal-header">
+        <h2 class="modal-title-ait">Decline request</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+        <p class="decline-summary">@Model.Summary</p>
+        <label asp-for="Reason" class="form-label">Reason for declining <span class="req">*</span></label>
+        <textarea asp-for="Reason" class="form-control" rows="3" maxlength="250" data-autofocus></textarea>
+        <span asp-validation-for="Reason" class="text-danger small"></span>
+        <div class="form-text">The employee will see this reason.</div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">Decline request</button>
+    </div>
+</form>

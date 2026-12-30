@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - AIT EMS</title>
+    <partial name="_Favicons" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/app.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/loading.css" asp-append-version="true" />
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="app-body">
+    <partial name="_Sidebar" />
+
+    <div class="app-main">
+        <header class="app-topbar">
+            <button type="button" class="topbar-toggle" id="sidebarToggle" aria-label="Show or hide the menu" aria-controls="appSidebar">
+                <icon name="menu" />
+            </button>
+            <h1 class="topbar-title">@ViewData["Title"]</h1>
+
+            <div class="dropdown ms-auto" id="notificationBell" data-summary-url="@Url.Action("Summary", "Notifications")" data-stream-url="@Url.Action("Stream", "Notifications")">
+                <button class="topbar-bell" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false" aria-label="Notifications">
+                    <icon name="bell" /><span class="bell-count" hidden></span>
+                </button>
+                <div class="dropdown-menu dropdown-menu-end bell-menu">
+                    <div class="bell-head">
+                        <span>Notifications</span>
+                        <form asp-controller="Notifications" asp-action="MarkAllRead" method="post" hidden>
+                            <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                            <button type="submit" class="btn btn-link">Mark all as read</button>
+                        </form>
+                    </div>
+                    <div class="bell-list"><p class="bell-empty">You have no notifications yet.</p></div>
+                    <a class="bell-all" asp-controller="Notifications" asp-action="Index">See all notifications</a>
+                </div>
+            </div>
+
+            <div class="dropdown ms-1">
+                <button class="topbar-user" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <partial name="_Avatar" model='(User.PhotoPath(), User.FullName(), "")' />
+                    <span class="topbar-user-text">
+                        <span class="topbar-user-name">@User.FullName()</span>
+                        <span class="topbar-user-role">@User.RoleLabel()</span>
+                    </span>
+                    <icon name="chevron-down" />
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" asp-controller="Profile" asp-action="Index"><icon name="user" /> My profile</a></li>
+                    <li><a class="dropdown-item" asp-controller="Account" asp-action="ChangePassword"><icon name="key" /> Change password</a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li>
+                        <form asp-controller="Account" asp-action="Logout" method="post">
+                            <button type="submit" class="dropdown-item"><icon name="logout" /> Log out</button>
+                        </form>
+                    </li>
+                </ul>
+            </div>
+        </header>
+
+        <main class="app-content" role="main">
+            @RenderBody()
+        </main>
+
+        <footer class="app-footer">
+            &copy; @DateTime.Now.Year <a href="https://www.aitechindia.com/" target="_blank" rel="noopener">App Innovation Technologies (P) Ltd</a>
+        </footer>
+    </div>
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+    <partial name="_Toasts" />
+    <partial name="_Modals" />
+
+    <partial name="_Loading" />
+    <script src="~/js/loading.js" asp-append-version="true"></script>
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/modal-form.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,7 @@
+@* "From" and "To" dates above a list. modal-form.js hides the rows outside the range; the export follows it too.
+   Rows say which dates they cover with data-from and data-to (yyyy-MM-dd). *@
+<div class="list-dates" role="group" aria-label="Filter by date">
+    <label>From <input type="date" class="form-control" data-date-filter="from" /></label>
+    <label>To <input type="date" class="form-control" data-date-filter="to" /></label>
+    <button type="button" class="btn btn-link btn-sm" data-date-clear hidden>Clear dates</button>
+</div>

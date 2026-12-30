@@ -1,0 +1,12 @@
+@model (string EditUrl, string DeleteUrl, string Name)
+@* Edit and delete buttons at the end of a list row. *@
+@{
+    var question = $"Delete \"{Model.Name}\"?";
+}
+<div class="row-actions">
+    <button type="button" class="btn-icon edit" title="Edit" aria-label="Edit @Model.Name" data-modal-url="@Model.EditUrl"><icon name="edit" /></button>
+    <form action="@Model.DeleteUrl" method="post" data-confirm="@question">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn-icon delete" title="Delete" aria-label="Delete @Model.Name"><icon name="trash" /></button>
+    </form>
+</div>

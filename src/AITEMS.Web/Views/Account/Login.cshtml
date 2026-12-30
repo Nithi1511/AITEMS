@@ -1,0 +1,69 @@
+@model LoginViewModel
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Log in";
+}
+
+<div class="ait-login">
+    <section class="ait-hero" aria-label="App Innovation Technologies">
+        <canvas id="aitNetwork" aria-hidden="true"></canvas>
+        <div class="ait-hero-inner">
+            <span class="ait-eyebrow">App Innovation Technologies</span>
+            <h1>Employee <strong>Management</strong> System</h1>
+            <p class="ait-lead">One place for your people and their time off - from request to approval.</p>
+            <ul class="ait-features">
+                <li><icon name="calendar-check" /> Leave <small>Apply in a few clicks</small></li>
+                <li><icon name="clock" /> Permissions <small>Short hours off</small></li>
+                <li><icon name="check-circle" /> Approvals <small>Decide in one place</small></li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="ait-panel">
+        <div class="ait-card">
+            <img class="ait-logo" src="~/img/logo.png" alt="App Innovation Technologies (P) Ltd">
+            <p class="ait-mobile-title">Employee Management System</p>
+
+            <h2>Welcome back</h2>
+            <p class="ait-sub">Log in to your account to continue</p>
+
+            <partial name="_FormMessages" />
+
+            <form id="loginForm" asp-action="Login" method="post" novalidate>
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div class="ait-field">
+                    <label asp-for="UserName">User name <span>*</span></label>
+                    <div class="ait-input">
+                        <icon name="user" />
+                        <input asp-for="UserName" placeholder="Enter your user name" autocomplete="username" autofocus />
+                    </div>
+                    <span asp-validation-for="UserName" class="ait-error"></span>
+                </div>
+
+                <div class="ait-field">
+                    <label asp-for="Password">Password <span>*</span></label>
+                    <div class="ait-input">
+                        <icon name="lock" />
+                        <input asp-for="Password" placeholder="Enter your password" autocomplete="current-password" />
+                        <button type="button" class="ait-eye" data-toggle-password="#Password" aria-label="Show password" aria-pressed="false">
+                            <img src="~/img/icons/eye-slash.svg" asp-append-version="true" alt="">
+                        </button>
+                    </div>
+                    <span asp-validation-for="Password" class="ait-error"></span>
+                </div>
+
+                <div class="ait-row">
+                    <label for="remember"><input type="checkbox" id="remember"> Remember me</label>
+                    <a asp-action="ForgotPassword">Forgot password?</a>
+                </div>
+
+                <button class="ait-btn" type="submit">Log in</button>
+            </form>
+        </div>
+        <partial name="_AuthFooter" />
+    </section>
+</div>
+
+@section Scripts {
+    <script src="~/js/login.js" asp-append-version="true"></script>
+}

@@ -1,0 +1,9 @@
+@model string
+@* "Export" button of a list. Model: the status filter to keep, or an empty string. site.js adds the search text and downloads the file. *@
+<div class="dropdown">
+    <button type="button" class="btn btn-export dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">Export</button>
+    <ul class="dropdown-menu">
+        <li><a class="dropdown-item" data-export href="@Url.Action("Export", new { format = "xlsx", status = string.IsNullOrEmpty(Model) ? null : Model })">Excel (.xlsx)</a></li>
+        <li><a class="dropdown-item" data-export href="@Url.Action("Export", new { format = "pdf", status = string.IsNullOrEmpty(Model) ? null : Model })">PDF</a></li>
+    </ul>
+</div>

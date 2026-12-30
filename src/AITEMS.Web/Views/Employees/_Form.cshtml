@@ -1,0 +1,115 @@
+@using AITEMS.Domain.Enums
+@model AITEMS.Web.Models.Employees.EmployeeFormModel
+@{
+    var isNew = Model.Id is null;
+}
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" novalidate data-modal-size="lg">
+    <div class="modal-header">
+        <h2 class="modal-title-ait">@(isNew ? "Add employee" : "Edit employee")</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+        <h3 class="form-section">Personal details</h3>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="EmployeeCode" class="form-label">Employee code <span class="req">*</span></label>
+                <input asp-for="EmployeeCode" class="form-control" maxlength="12" autocomplete="off" data-autofocus />
+                <span asp-validation-for="EmployeeCode" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="FirstName" class="form-label">First name <span class="req">*</span></label>
+                <input asp-for="FirstName" class="form-control" maxlength="48" autocomplete="off" />
+                <span asp-validation-for="FirstName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="LastName" class="form-label">Last name <span class="req">*</span></label>
+                <input asp-for="LastName" class="form-control" maxlength="48" autocomplete="off" />
+                <span asp-validation-for="LastName" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Email" class="form-label">Email <span class="req">*</span></label>
+                <input asp-for="Email" class="form-control" type="email" maxlength="100" autocomplete="off" />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+                <div class="form-text">This is also the user name for logging in.</div>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Phone" class="form-label">Phone number</label>
+                <input asp-for="Phone" class="form-control" type="tel" inputmode="numeric" maxlength="10" autocomplete="off" />
+                <span asp-validation-for="Phone" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DateOfBirth" class="form-label">Date of birth</label>
+                <input asp-for="DateOfBirth" class="form-control" type="date" />
+                <span asp-validation-for="DateOfBirth" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Gender" class="form-label">Gender</label>
+                <select asp-for="Gender" class="form-select" asp-items="Html.GetEnumSelectList<Gender>()"><option value="">Choose</option></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="MaritalStatus" class="form-label">Marital status</label>
+                <select asp-for="MaritalStatus" class="form-select" asp-items="Html.GetEnumSelectList<MaritalStatus>()"><option value="">Choose</option></select>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Address" class="form-label">Address</label>
+                <input asp-for="Address" class="form-control" maxlength="500" autocomplete="off" />
+                <span asp-validation-for="Address" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <h3 class="form-section">Work details</h3>
+        <div class="row g-3">
+            <div class="col-md-4">
+                <label asp-for="DateOfJoining" class="form-label">Date of joining <span class="req">*</span></label>
+                <input asp-for="DateOfJoining" class="form-control" type="date" />
+                <span asp-validation-for="DateOfJoining" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DepartmentId" class="form-label">Department <span class="req">*</span></label>
+                <select asp-for="DepartmentId" class="form-select" asp-items="@(new SelectList(Model.Departments, "Id", "Name"))">
+                    <option value="">Choose a department</option>
+                </select>
+                <span asp-validation-for="DepartmentId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="DesignationId" class="form-label">Designation <span class="req">*</span></label>
+                <select asp-for="DesignationId" class="form-select" asp-items="@(new SelectList(Model.Designations, "Id", "Name"))"
+                        data-depends-on="#DepartmentId" data-options-url="@Url.Action("Designations")?departmentId=" data-placeholder="Choose a designation">
+                    <option value="">Choose a designation</option>
+                </select>
+                <span asp-validation-for="DesignationId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="ManagerId" class="form-label">Reporting manager</label>
+                <select asp-for="ManagerId" class="form-select" asp-items="@(new SelectList(Model.Managers, "Id", "Name"))">
+                    <option value="">No manager</option>
+                </select>
+                <span asp-validation-for="ManagerId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-4">
+                <label asp-for="Status" class="form-label">Status <span class="req">*</span></label>
+                <select asp-for="Status" class="form-select">
+                    <option value="@EmployeeStatus.Active">Active</option>
+                    <option value="@EmployeeStatus.Inactive">In Active</option>
+                </select>
+                <div class="form-text">An inactive employee cannot log in.</div>
+            </div>
+            <div class="col-md-4">
+                <span class="form-label d-block">Access</span>
+                <div class="form-check form-check-inline mt-1">
+                    <input asp-for="IsManager" class="form-check-input" /><label asp-for="IsManager" class="form-check-label">Manager</label>
+                </div>
+                <div class="form-check form-check-inline mt-1">
+                    <input asp-for="IsAdmin" class="form-check-input" /><label asp-for="IsAdmin" class="form-check-label">Admin</label>
+                </div>
+                <div class="form-text">Managers approve their team's requests. Admins manage everything.</div>
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">@(isNew ? "Add employee" : "Save")</button>
+    </div>
+</form>

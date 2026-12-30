@@ -1,0 +1,18 @@
+@* One-time messages after a redirect, shown top-right and hidden automatically. *@
+@{
+    var success = TempData[TempDataKeys.Success] as string;
+    var error = TempData[TempDataKeys.Error] as string;
+}
+@if (success is not null || error is not null)
+{
+    <div class="app-toasts" aria-live="polite">
+        @if (success is not null)
+        {
+            <div class="app-toast success" role="status" data-autohide="4000"><icon name="check-circle" /><span>@success</span></div>
+        }
+        @if (error is not null)
+        {
+            <div class="app-toast error" role="alert" data-autohide="8000"><icon name="x" /><span>@error</span></div>
+        }
+    </div>
+}

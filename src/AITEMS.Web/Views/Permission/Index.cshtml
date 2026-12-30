@@ -1,0 +1,62 @@
+@using AITEMS.Domain.Enums
+@using AITEMS.Web.Models.Permissions
+@model MyPermissionsViewModel
+@{
+    ViewData["Title"] = "My Permissions";
+    var usage = Model.Usage;
+    var used = usage.ApprovedMinutes + usage.PendingMinutes;
+    var month = new DateOnly(usage.Year, usage.Month, 1).ToString("MMMM yyyy");
+}
+
+<h2 class="section-label">Permission time · @month</h2>
+<div class="balance-grid">
+    <div class="balance-card">
+        <div class="balance-name">Left this month</div>
+        <div class="balance-figure">@PermissionText.Duration(usage.RemainingMinutes) <span>of @PermissionText.Duration(usage.LimitMinutes)</span></div>
+        <div class="balance-bar" aria-hidden="true">
+            <span style="width:@((Math.Min(used, usage.LimitMinutes) * 100 / usage.LimitMinutes).ToString(System.Globalization.CultureInfo.InvariantCulture))%"></span>
+        </div>
+        <div class="balance-sub">@PermissionText.Duration(usage.ApprovedMinutes) approved · @PermissionText.Duration(usage.PendingMinutes) pending</div>
+    </div>
+</div>
+
+<div class="page-card">
+    @{ ViewData["Export"] = true; }
+    <partial name="_ListToolbar" model='("Ask for a permission", Url.Action("Create")!, "Search my permission requests")' />
+
+    <div class="table-responsive">
+        <table class="table table-hover table-wide" id="listTable">
+            <thead>
+                <tr><th>Date</th><th>Time</th><th>Duration</th><th>Reason</th><th>Status</th><th class="col-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Requests)
+                {
+                    var canCancel = item.Status == RequestStatus.Pending || (item.Status == RequestStatus.Approved && item.Date.ToDateTime(item.From) > Model.Now);
+                    <tr data-from="@item.Date.ToString("yyyy-MM-dd")" data-to="@item.Date.ToString("yyyy-MM-dd")">
+                        <td class="fw-semibold">@item.Date.ToString("dd MMM yyyy")@if (item.EnteredByAdmin) { <div class="person-sub">Entered by admin</div> }</td>
+                        <td>@PermissionText.Time(item)</td>
+                        <td>@PermissionText.Duration(item.DurationMinutes)</td>
+                        <td class="cell-reason">@item.Reason</td>
+                        <td><partial name="_RequestStatus" model="(item.Status, item.DeclineReason, item.DecidedByName)" /></td>
+                        <td class="col-actions">
+                            <div class="row-actions">
+                                @if (item.Status == RequestStatus.Pending)
+                                {
+                                    <button type="button" class="btn-icon edit" title="Edit" aria-label="Edit this request" data-modal-url="@Url.Action("Edit", new { id = item.Id })"><icon name="edit" /></button>
+                                }
+                                @if (canCancel)
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@item.Id" method="post" data-confirm="Cancel your permission on @PermissionText.When(item)?" data-confirm-label="Yes, cancel it">
+                                        <button type="submit" class="btn-icon delete" title="Cancel request" aria-label="Cancel this request"><icon name="x" /></button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Requests.Count > 0 ? "hidden" : null)>No permission requests found.</p>
+</div>

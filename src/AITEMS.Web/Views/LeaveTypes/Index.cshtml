@@ -1,0 +1,30 @@
+@model IReadOnlyList<AITEMS.Application.Masters.LeaveTypeItem>
+@{
+    ViewData["Title"] = "Leave Types";
+}
+
+<div class="page-card">
+    <partial name="_ListToolbar" model='("Add leave type", Url.Action("Create")!, "Search leave types")' />
+
+    <div class="table-responsive">
+        <table class="table table-hover" id="listTable">
+            <thead>
+                <tr><th>Leave type</th><th class="text-end">Days</th><th>Effective period</th><th class="col-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Name</td>
+                        <td class="text-end">@item.DaysAllowed</td>
+                        <td>@item.Period</td>
+                        <td class="col-actions">
+                            <partial name="_RowActions" model='(Url.Action("Edit", new { id = item.Id })!, Url.Action("Delete", new { id = item.Id })!, item.Name)' />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Count > 0 ? "hidden" : null)>No leave types found.</p>
+</div>

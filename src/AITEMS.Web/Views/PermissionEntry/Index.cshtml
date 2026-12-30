@@ -1,0 +1,43 @@
+@using AITEMS.Web.Models.Permissions
+@model IReadOnlyList<AITEMS.Application.Permissions.PermissionItem>
+@{
+    ViewData["Title"] = "Permission Entry";
+}
+
+<div class="page-card">
+    @{ ViewData["Export"] = true; }
+    <partial name="_ListToolbar" model='("Enter permission", Url.Action("Create")!, "Search by employee, date, status")' />
+
+    <div class="table-responsive">
+        <table class="table table-hover table-wide" id="listTable">
+            <thead>
+                <tr><th>Employee</th><th>Date</th><th>Time</th><th>Duration</th><th>Reason</th><th>Status</th><th class="col-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr data-from="@item.Date.ToString("yyyy-MM-dd")" data-to="@item.Date.ToString("yyyy-MM-dd")">
+                        <td><div class="fw-semibold">@item.EmployeeName</div><div class="person-sub">@item.EmployeeCode</div></td>
+                        <td>@item.Date.ToString("dd MMM yyyy")@if (item.EnteredByAdmin) { <div class="person-sub">Entered by admin</div> }</td>
+                        <td>@PermissionText.Time(item)</td>
+                        <td>@PermissionText.Duration(item.DurationMinutes)</td>
+                        <td class="cell-reason">@item.Reason</td>
+                        <td><partial name="_RequestStatus" model="(item.Status, item.DeclineReason, item.DecidedByName)" /></td>
+                        <td class="col-actions">
+                            @if (item.IsLive)
+                            {
+                                <div class="row-actions">
+                                    <button type="button" class="btn-icon edit" title="Edit" aria-label="Edit permission of @item.EmployeeName" data-modal-url="@Url.Action("Edit", new { id = item.Id })"><icon name="edit" /></button>
+                                    <form asp-action="Cancel" asp-route-id="@item.Id" method="post" data-confirm="Cancel the permission of @item.EmployeeName on @PermissionText.When(item)?" data-confirm-label="Yes, cancel it">
+                                        <button type="submit" class="btn-icon delete" title="Cancel permission" aria-label="Cancel permission of @item.EmployeeName"><icon name="x" /></button>
+                                    </form>
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Count > 0 ? "hidden" : null)>No permissions found.</p>
+</div>

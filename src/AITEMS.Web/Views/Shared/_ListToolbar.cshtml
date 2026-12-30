@@ -1,0 +1,21 @@
+@model (string AddLabel, string AddUrl, string SearchPlaceholder)
+@* Search box and "Add" button above a list. *@
+<div class="list-toolbar">
+    <div class="list-search">
+        <icon name="search" />
+        <input type="search" class="form-control" placeholder="@Model.SearchPlaceholder" aria-label="@Model.SearchPlaceholder" data-table-filter="#listTable">
+    </div>
+    @* Pages that can be exported are the request lists, which can also be narrowed by date. *@
+    @if (ViewData["Export"] is true)
+    {
+        <partial name="_DateFilter" />
+    }
+    <div class="list-actions ms-auto">
+        @* A page that can be exported sets ViewData["Export"] = true. *@
+        @if (ViewData["Export"] is true)
+        {
+            <partial name="_ExportMenu" model="string.Empty" />
+        }
+        <button type="button" class="btn btn-primary" data-modal-url="@Model.AddUrl"><icon name="plus" /> @Model.AddLabel</button>
+    </div>
+</div>

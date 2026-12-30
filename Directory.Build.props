@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <Company>App Innovation Technologies (P) Ltd</Company>
+    <Product>AIT Employee Management System</Product>
+  </PropertyGroup>
+</Project>

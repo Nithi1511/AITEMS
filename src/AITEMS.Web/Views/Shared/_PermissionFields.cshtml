@@ -1,0 +1,42 @@
+@model AITEMS.Web.Models.Permissions.PermissionFormModel
+@* The fields of a permission form. Used by My Permissions and by the admin's Permission Entry. *@
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="row g-3">
+    @if (Model.ForEmployee)
+    {
+        <div class="col-12">
+            <label asp-for="EmployeeId" class="form-label">Employee <span class="req">*</span></label>
+            @if (Model.Id is null)
+            {
+                <select asp-for="EmployeeId" class="form-select" asp-items="@(new SelectList(Model.Employees, "Id", "Name"))" data-autofocus>
+                    <option value="">Choose an employee</option>
+                </select>
+                <span asp-validation-for="EmployeeId" class="text-danger small"></span>
+            }
+            else
+            {
+                <input class="form-control" value="@Model.EmployeeName" disabled />
+            }
+        </div>
+    }
+    <div class="col-12">
+        <label asp-for="Date" class="form-label">Date <span class="req">*</span></label>
+        <input asp-for="Date" class="form-control" type="date" min="@Model.MinDate?.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Date" class="text-danger small"></span>
+    </div>
+    <div class="col-6">
+        <label asp-for="FromTime" class="form-label">From <span class="req">*</span></label>
+        <input asp-for="FromTime" asp-format="{0:HH:mm}" class="form-control" type="time" />
+        <span asp-validation-for="FromTime" class="text-danger small"></span>
+    </div>
+    <div class="col-6">
+        <label asp-for="ToTime" class="form-label">To <span class="req">*</span></label>
+        <input asp-for="ToTime" asp-format="{0:HH:mm}" class="form-control" type="time" />
+        <span asp-validation-for="ToTime" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Reason" class="form-label">Reason <span class="req">*</span></label>
+        <textarea asp-for="Reason" class="form-control" rows="3" maxlength="500"></textarea>
+        <span asp-validation-for="Reason" class="text-danger small"></span>
+    </div>
+</div>

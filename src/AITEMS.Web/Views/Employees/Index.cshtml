@@ -1,0 +1,53 @@
+@using AITEMS.Domain.Enums
+@model IReadOnlyList<AITEMS.Application.Employees.EmployeeListItem>
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<div class="page-card">
+    <partial name="_ListToolbar" model='("Add employee", Url.Action("Create")!, "Search by name, code, email, department")' />
+
+    <div class="table-responsive">
+        <table class="table table-hover table-wide" id="listTable">
+            <thead>
+                <tr>
+                    <th>Employee</th><th>Code</th><th>Department</th><th>Designation</th><th>Manager</th><th>Role</th><th>Status</th>
+                    <th class="col-actions">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="person">
+                                <partial name="_Avatar" model='(item.PhotoPath, item.FullName, "avatar-sm")' />
+                                <div>
+                                    <div class="fw-semibold">@item.FullName</div>
+                                    <div class="person-sub">@item.Email@(item.Phone is null ? "" : " · " + item.Phone)</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td>@item.EmployeeCode</td>
+                        <td>@item.DepartmentName</td>
+                        <td>@item.DesignationName</td>
+                        <td>@(item.ManagerName ?? "-")</td>
+                        <td>
+                            @if (item.IsAdmin) { <span class="chip">Admin</span> }
+                            @if (item.IsManager) { <span class="chip">Manager</span> }
+                            @if (!item.IsAdmin && !item.IsManager) { <span class="chip chip-plain">Employee</span> }
+                        </td>
+                        <td><span class="badge-status @(item.Status == EmployeeStatus.Active ? "active" : "inactive")">@(item.Status == EmployeeStatus.Active ? "Active" : "In Active")</span></td>
+                        <td class="col-actions">
+                            <div class="row-actions">
+                                <button type="button" class="btn-icon view" title="View" aria-label="View @item.FullName" data-modal-url="@Url.Action("Details", new { id = item.Id })"><icon name="eye" /></button>
+                                <partial name="_RowActions" model='(Url.Action("Edit", new { id = item.Id })!, Url.Action("Delete", new { id = item.Id })!, item.FullName)' />
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Count > 0 ? "hidden" : null)>No employees found.</p>
+</div>

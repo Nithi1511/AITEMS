@@ -1,0 +1,23 @@
+@using AITEMS.Domain.Enums
+@model (AITEMS.Application.Employees.EmployeeProfile Employee, int? Age)
+@* Read-only details of an employee, used by the view popup and the profile page. *@
+@{
+    var e = Model.Employee;
+    string Date(DateOnly? d) => d?.ToString("dd MMM yyyy") ?? "-";
+    string Text(string? s) => string.IsNullOrWhiteSpace(s) ? "-" : s;
+}
+<dl class="facts">
+    <div><dt>Employee code</dt><dd>@e.EmployeeCode</dd></div>
+    <div><dt>Email (user name)</dt><dd>@e.Email</dd></div>
+    <div><dt>Phone number</dt><dd>@Text(e.Phone)</dd></div>
+    <div><dt>Date of birth</dt><dd>@Date(e.DateOfBirth)@(Model.Age is { } age ? $" ({age} years)" : "")</dd></div>
+    <div><dt>Gender</dt><dd>@Text(e.Gender?.ToString())</dd></div>
+    <div><dt>Marital status</dt><dd>@Text(e.MaritalStatus?.ToString())</dd></div>
+    <div><dt>Department</dt><dd>@e.DepartmentName</dd></div>
+    <div><dt>Designation</dt><dd>@e.DesignationName</dd></div>
+    <div><dt>Reporting manager</dt><dd>@Text(e.ManagerName)</dd></div>
+    <div><dt>Date of joining</dt><dd>@Date(e.DateOfJoining)</dd></div>
+    <div><dt>Access</dt><dd>@(e.IsAdmin ? "Admin" : "")@(e.IsAdmin && e.IsManager ? ", " : "")@(e.IsManager ? "Manager" : "")@(!e.IsAdmin && !e.IsManager ? "Employee" : "")</dd></div>
+    <div><dt>Status</dt><dd><span class="badge-status @(e.Status == EmployeeStatus.Active ? "active" : "inactive")">@(e.Status == EmployeeStatus.Active ? "Active" : "In Active")</span></dd></div>
+    <div class="facts-wide"><dt>Address</dt><dd>@Text(e.Address)</dd></div>
+</dl>

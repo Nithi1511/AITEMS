@@ -1,0 +1,28 @@
+@{
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string? group = null;
+}
+<aside class="app-sidebar" id="appSidebar">
+    <a class="sidebar-brand" asp-controller="Home" asp-action="Index">
+        <img class="brand-full" src="~/img/logo.png" alt="App Innovation Technologies (P) Ltd">
+        <img class="brand-mark" src="~/img/logo1.png" alt="AIT">
+    </a>
+    <nav class="sidebar-nav" aria-label="Main menu">
+        @foreach (var item in NavigationMenu.For(User))
+        {
+            var active = string.Equals(item.Controller, controller, StringComparison.OrdinalIgnoreCase);
+            if (item.Section != group)
+            {
+                group = item.Section;
+                if (group is not null)
+                {
+                    <div class="sidebar-section">@group</div>
+                }
+            }
+            <a class="sidebar-link @(active ? "active" : "")" asp-controller="@item.Controller" asp-action="@item.Action"
+               title="@item.Label" aria-current="@(active ? "page" : null)">
+                <icon name="@item.Icon" /><span>@item.Label</span>
+            </a>
+        }
+    </nav>
+</aside>

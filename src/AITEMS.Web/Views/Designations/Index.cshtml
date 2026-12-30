@@ -1,0 +1,30 @@
+@model IReadOnlyList<AITEMS.Application.Masters.DesignationItem>
+@{
+    ViewData["Title"] = "Designations";
+}
+
+<div class="page-card">
+    <partial name="_ListToolbar" model='("Add designation", Url.Action("Create")!, "Search designations or departments")' />
+
+    <div class="table-responsive">
+        <table class="table table-hover" id="listTable">
+            <thead>
+                <tr><th>Designation</th><th>Department</th><th class="text-end">Employees</th><th class="col-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td class="fw-semibold">@item.Name</td>
+                        <td>@item.DepartmentName</td>
+                        <td class="text-end">@item.EmployeeCount</td>
+                        <td class="col-actions">
+                            <partial name="_RowActions" model='(Url.Action("Edit", new { id = item.Id })!, Url.Action("Delete", new { id = item.Id })!, item.Name)' />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Count > 0 ? "hidden" : null)>No designations found.</p>
+</div>

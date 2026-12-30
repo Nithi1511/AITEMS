@@ -1,0 +1,18 @@
+@model AITEMS.Web.Models.Leave.LeaveFormModel
+@{
+    var isNew = Model.Id is null;
+}
+<form asp-action="@(isNew ? "Create" : "Edit")" asp-route-id="@Model.Id" method="post" novalidate>
+    <div class="modal-header">
+        <h2 class="modal-title-ait">@(isNew ? "Apply for leave" : "Edit leave request")</h2>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <partial name="_LeaveFields" model="Model" />
+        <p class="form-text mb-0 mt-2">Leave can be applied for dates after today. Your request goes to your manager for approval.</p>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+        <button type="submit" class="btn btn-primary">@(isNew ? "Send for approval" : "Save")</button>
+    </div>
+</form>

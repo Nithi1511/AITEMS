@@ -1,0 +1,68 @@
+@using AITEMS.Domain.Enums
+@using AITEMS.Web.Models.Leave
+@model LeaveApprovalsViewModel
+@{
+    ViewData["Title"] = "Leave Approvals";
+    var filters = new (string Label, string Value, bool Active)[]
+    {
+        ("Pending", "Pending", Model.Status == RequestStatus.Pending),
+        ("Approved", "Approved", Model.Status == RequestStatus.Approved),
+        ("Declined", "Declined", Model.Status == RequestStatus.Declined),
+        ("Cancelled", "Cancelled", Model.Status == RequestStatus.Cancelled),
+        ("All", "All", Model.Status is null),
+    };
+}
+
+<div class="page-card">
+    <div class="list-toolbar">
+        <div class="list-search">
+            <icon name="search" />
+            <input type="search" class="form-control" placeholder="Search by employee or leave type" aria-label="Search by employee or leave type" data-table-filter="#listTable">
+        </div>
+        <partial name="_DateFilter" />
+        <nav class="filter-tabs ms-auto" aria-label="Status">
+            @foreach (var filter in filters)
+            {
+                <a class="filter-tab @(filter.Active ? "active" : "")" asp-action="Index" asp-route-status="@filter.Value" aria-current="@(filter.Active ? "true" : null)">@filter.Label</a>
+            }
+        </nav>
+        <partial name="_ExportMenu" model='(Model.Status?.ToString() ?? "All")' />
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-wide" id="listTable">
+            <thead>
+                <tr><th>Employee</th><th>Leave type</th><th>Dates</th><th class="text-end">Days</th><th>Reason</th><th>Status</th><th class="col-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Requests)
+                {
+                    var canDecline = item.Status == RequestStatus.Pending || (item.Status == RequestStatus.Approved && Model.IsAdmin);
+                    <tr data-from="@item.From.ToString("yyyy-MM-dd")" data-to="@item.To.ToString("yyyy-MM-dd")">
+                        <td><div class="fw-semibold">@item.EmployeeName</div><div class="person-sub">@item.EmployeeCode · applied @item.AppliedAt.ToString("dd MMM yyyy")</div></td>
+                        <td>@item.LeaveTypeName</td>
+                        <td>@LeaveText.Dates(item)</td>
+                        <td class="text-end">@item.NumberOfDays.ToString("0.#")</td>
+                        <td class="cell-reason">@item.Reason</td>
+                        <td><partial name="_RequestStatus" model="(item.Status, item.DeclineReason, item.DecidedByName)" /></td>
+                        <td class="col-actions">
+                            <div class="row-actions">
+                                @if (item.Status == RequestStatus.Pending)
+                                {
+                                    <form asp-action="Approve" asp-route-id="@item.Id" method="post" data-confirm="Approve the @item.LeaveTypeName of @item.EmployeeName for @LeaveText.Dates(item)?" data-confirm-label="Approve">
+                                        <button type="submit" class="btn btn-sm btn-approve">Approve</button>
+                                    </form>
+                                }
+                                @if (canDecline)
+                                {
+                                    <button type="button" class="btn btn-sm btn-decline" data-modal-url="@Url.Action("Decline", new { id = item.Id })">Decline</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Requests.Count > 0 ? "hidden" : null)>No @(Model.Status?.ToString().ToLowerInvariant()) leave requests found.</p>
+</div>

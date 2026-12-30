@@ -1,0 +1,71 @@
+@using AITEMS.Domain.Enums
+@model AITEMS.Web.Models.Leave.LeaveFormModel
+@* The fields of a leave form. Used by My Leave and by the admin's Leave Entry. *@
+@{
+    var min = Model.MinDate?.ToString("yyyy-MM-dd");
+    var portions = new[] { DayPortion.FullDay, DayPortion.FirstHalf, DayPortion.SecondHalf }
+        .Select(p => new SelectListItem(AITEMS.Web.Models.Leave.LeaveText.Portion(p), p.ToString()));
+}
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<div class="row g-3">
+    @if (Model.ForEmployee)
+    {
+        <div class="col-12">
+            <label asp-for="EmployeeId" class="form-label">Employee <span class="req">*</span></label>
+            @if (Model.Id is null)
+            {
+                <select asp-for="EmployeeId" class="form-select" asp-items="@(new SelectList(Model.Employees, "Id", "Name"))" data-autofocus>
+                    <option value="">Choose an employee</option>
+                </select>
+                <span asp-validation-for="EmployeeId" class="text-danger small"></span>
+            }
+            else
+            {
+                <input class="form-control" value="@Model.EmployeeName" disabled />
+            }
+        </div>
+    }
+    <div class="col-12">
+        <label asp-for="LeaveTypeId" class="form-label">Leave type <span class="req">*</span></label>
+        <select asp-for="LeaveTypeId" class="form-select" asp-items="@(new SelectList(Model.LeaveTypes, "Id", "Name"))">
+            <option value="">Choose a leave type</option>
+        </select>
+        <span asp-validation-for="LeaveTypeId" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <span class="form-label d-block" id="dayModeLabel">Leave for</span>
+        @* Single day hides the "to" fields; the server then ends the leave on the day it starts. *@
+        <div class="seg-toggle" role="radiogroup" aria-labelledby="dayModeLabel" data-toggle-fields>
+            <input type="radio" class="btn-check" name="MultipleDays" id="dayModeSingle" value="false" autocomplete="off" checked="@(!Model.MultipleDays)" />
+            <label for="dayModeSingle">Single day</label>
+            <input type="radio" class="btn-check" name="MultipleDays" id="dayModeMultiple" value="true" autocomplete="off" checked="@Model.MultipleDays" />
+            <label for="dayModeMultiple">Multiple days</label>
+        </div>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="FromDate" class="form-label"><span data-show-when="false" hidden="@Model.MultipleDays">Date</span><span data-show-when="true" hidden="@(!Model.MultipleDays)">From date</span> <span class="req">*</span></label>
+        <input asp-for="FromDate" class="form-control" type="date" min="@min" />
+        <span asp-validation-for="FromDate" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6">
+        <label asp-for="FromPortion" class="form-label"><span data-show-when="false" hidden="@Model.MultipleDays">Day type</span><span data-show-when="true" hidden="@(!Model.MultipleDays)">From day</span></label>
+        <select asp-for="FromPortion" class="form-select" asp-items="portions"></select>
+    </div>
+    <div class="col-sm-6" data-show-when="true" hidden="@(!Model.MultipleDays)">
+        <label asp-for="ToDate" class="form-label">To date <span class="req">*</span></label>
+        <input asp-for="ToDate" class="form-control" type="date" min="@(Model.FromDate?.ToString("yyyy-MM-dd") ?? min)" data-not-before="FromDate" />
+        <span asp-validation-for="ToDate" class="text-danger small"></span>
+    </div>
+    <div class="col-sm-6" data-show-when="true" hidden="@(!Model.MultipleDays)">
+        <label asp-for="ToPortion" class="form-label">To day</label>
+        <select asp-for="ToPortion" class="form-select" asp-items="portions"></select>
+    </div>
+    <div class="col-12">
+        <p class="form-hint" role="status" data-hint-url="@Url.Action("Days")" data-hint-fields="MultipleDays,FromDate,FromPortion,ToDate,ToPortion"></p>
+    </div>
+    <div class="col-12">
+        <label asp-for="Reason" class="form-label">Reason <span class="req">*</span></label>
+        <textarea asp-for="Reason" class="form-control" rows="3" maxlength="500"></textarea>
+        <span asp-validation-for="Reason" class="text-danger small"></span>
+    </div>
+</div>

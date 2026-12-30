@@ -1,0 +1,15 @@
+@{
+    Layout = "_AuthLayout";
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="ait-login ait-center">
+    <canvas id="aitNetwork" aria-hidden="true"></canvas>
+    <div class="ait-card">
+        <img class="ait-logo" src="~/img/logo.png" alt="App Innovation Technologies (P) Ltd">
+        <h2>Access denied</h2>
+        <p class="ait-sub">Your account does not have permission to open that page.</p>
+        <a class="ait-btn ait-form-gap" asp-controller="Home" asp-action="Index">Go to dashboard</a>
+    </div>
+    <partial name="_AuthFooter" />
+</div>

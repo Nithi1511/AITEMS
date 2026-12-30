@@ -1,0 +1,131 @@
+@using AITEMS.Application.Dashboard
+@using AITEMS.Domain.Enums
+@using AITEMS.Web.Models.Leave
+@using AITEMS.Web.Models.Permissions
+@model AITEMS.Web.Models.Dashboard.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var data = Model.Data;
+    var team = data.Team;
+    var usage = data.PermissionUsage;
+    var takenThisYear = data.LeaveBalances.Sum(b => b.Approved);
+
+    string Dates(Absence a) => a.From == a.To
+        ? a.From.ToString("dd MMM") + (a.FromPortion == DayPortion.FullDay ? "" : $" ({LeaveText.Portion(a.FromPortion).ToLowerInvariant()})")
+        : $"{a.From:dd MMM} – {a.To:dd MMM}";
+}
+
+<div class="dash-hello">
+    <div>
+        <h2 class="dash-greeting">@Model.Greeting</h2>
+        <p class="text-muted-ait mb-0">@data.Today.ToString("dddd, dd MMMM yyyy")</p>
+    </div>
+    <div class="dash-actions">
+        <a class="btn btn-primary" asp-controller="Leave" asp-action="Index"><icon name="calendar-check" /> Apply for leave</a>
+        <a class="btn btn-outline-primary" asp-controller="Permission" asp-action="Index"><icon name="clock" /> Ask for a permission</a>
+    </div>
+</div>
+
+@if (team is not null)
+{
+    <h2 class="section-label">@(data.Scope == DashboardScope.Company ? "Company" : "My team")</h2>
+    <div class="tile-grid">
+        <a class="tile tile-link" asp-controller="LeaveApprovals" asp-action="Index">
+            <span class="tile-icon"><icon name="calendar-check" /></span>
+            <span class="tile-value">@team.PendingLeaveApprovals</span>
+            <span class="tile-label">Leave waiting for my approval</span>
+        </a>
+        <a class="tile tile-link" asp-controller="PermissionApprovals" asp-action="Index">
+            <span class="tile-icon"><icon name="clock" /></span>
+            <span class="tile-value">@team.PendingPermissionApprovals</span>
+            <span class="tile-label">Permissions waiting for my approval</span>
+        </a>
+        <div class="tile">
+            <span class="tile-icon"><icon name="calendar" /></span>
+            <span class="tile-value">@team.OnLeaveToday.Count</span>
+            <span class="tile-label">On leave today</span>
+        </div>
+        <div class="tile">
+            <span class="tile-icon"><icon name="people" /></span>
+            <span class="tile-value">@team.ActiveEmployees</span>
+            <span class="tile-label">@(data.Scope == DashboardScope.Company ? "Active employees" : "People in my team")</span>
+        </div>
+    </div>
+}
+
+<h2 class="section-label">Me</h2>
+<div class="tile-grid">
+    <a class="tile tile-link" asp-controller="Leave" asp-action="Index">
+        <span class="tile-icon"><icon name="list" /></span>
+        <span class="tile-value">@data.MyPendingRequests</span>
+        <span class="tile-label">My requests waiting for approval</span>
+    </a>
+    <a class="tile tile-link" asp-controller="Leave" asp-action="Index">
+        <span class="tile-icon"><icon name="check-circle" /></span>
+        <span class="tile-value">@takenThisYear.ToString("0.#")</span>
+        <span class="tile-label">Leave days approved in @data.Today.Year</span>
+    </a>
+    <a class="tile tile-link" asp-controller="Permission" asp-action="Index">
+        <span class="tile-icon"><icon name="clock" /></span>
+        <span class="tile-value">@PermissionText.Duration(usage.RemainingMinutes)</span>
+        <span class="tile-label">Permission time left this month</span>
+    </a>
+    <a class="tile tile-link" asp-controller="Leave" asp-action="Index">
+        <span class="tile-icon"><icon name="calendar" /></span>
+        <span class="tile-value tile-value-text">@(data.NextLeave is { } next ? next.From.ToString("dd MMM") : "None")</span>
+        <span class="tile-label">@(data.NextLeave is { } upcoming ? $"My next leave · {upcoming.LeaveTypeName}, {LeaveText.Days(upcoming.NumberOfDays)}" : "No approved leave coming up")</span>
+    </a>
+</div>
+
+<div class="dash-two">
+    <partial name="_BarChart" model="Model.LeaveChart" />
+    <partial name="_BarChart" model="Model.PermissionChart" />
+</div>
+
+<div class="dash-two">
+    @if (team is not null)
+    {
+        <div class="page-card">
+            <h2 class="page-card-title">On leave today</h2>
+            @if (team.OnLeaveToday.Count == 0) { <p class="text-muted-ait mb-0">Nobody is on leave today.</p> }
+            <ul class="absence-list">
+                @foreach (var absence in team.OnLeaveToday)
+                {
+                    <li><span class="fw-semibold">@absence.EmployeeName</span><span class="person-sub">@absence.LeaveTypeName · @Dates(absence)</span></li>
+                }
+            </ul>
+        </div>
+        <div class="page-card">
+            <h2 class="page-card-title">Leave coming up <span class="title-note">next @DashboardService.ComingUpDays days</span></h2>
+            @if (team.ComingUp.Count == 0) { <p class="text-muted-ait mb-0">No approved leave in the next @DashboardService.ComingUpDays days.</p> }
+            <ul class="absence-list">
+                @foreach (var absence in team.ComingUp)
+                {
+                    <li><span class="fw-semibold">@absence.EmployeeName</span><span class="person-sub">@absence.LeaveTypeName · @Dates(absence)</span></li>
+                }
+            </ul>
+        </div>
+    }
+</div>
+
+@if (data.LeaveBalances.Count > 0)
+{
+    <h2 class="section-label">My leave balance · @data.Today.Year</h2>
+    <div class="balance-grid">
+        @foreach (var balance in data.LeaveBalances)
+        {
+            <div class="balance-card">
+                <div class="balance-name">@balance.LeaveTypeName</div>
+                @if (balance.Remaining is { } remaining)
+                {
+                    <div class="balance-figure">@remaining.ToString("0.#") <span>of @balance.Allowed!.Value.ToString("0.#") left</span></div>
+                }
+                else
+                {
+                    <div class="balance-figure">No limit</div>
+                }
+                <div class="balance-sub">@balance.Approved.ToString("0.#") approved · @balance.Pending.ToString("0.#") pending</div>
+            </div>
+        }
+    </div>
+}

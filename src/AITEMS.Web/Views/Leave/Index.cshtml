@@ -1,0 +1,72 @@
+@using AITEMS.Domain.Enums
+@using AITEMS.Web.Models.Leave
+@model MyLeaveViewModel
+@{
+    ViewData["Title"] = "My Leave";
+}
+
+@if (Model.Balances.Count > 0)
+{
+    <h2 class="section-label">Leave balance · @Model.Today.Year</h2>
+    <div class="balance-grid">
+        @foreach (var balance in Model.Balances)
+        {
+            <div class="balance-card">
+                <div class="balance-name">@balance.LeaveTypeName</div>
+                @if (balance.Remaining is { } remaining)
+                {
+                    <div class="balance-figure">@remaining.ToString("0.#") <span>of @balance.Allowed!.Value.ToString("0.#") left</span></div>
+                    <div class="balance-bar" aria-hidden="true">
+                        <span style="width:@((balance.Allowed > 0 ? (balance.Approved + balance.Pending) / balance.Allowed.Value * 100 : 0).ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></span>
+                    </div>
+                }
+                else
+                {
+                    <div class="balance-figure">No limit</div>
+                }
+                <div class="balance-sub">@balance.Approved.ToString("0.#") approved · @balance.Pending.ToString("0.#") pending@(balance.Period == LeavePeriod.Monthly && balance.Allowed is not null ? " · adds up monthly" : "")</div>
+            </div>
+        }
+    </div>
+}
+
+<div class="page-card">
+    @{ ViewData["Export"] = true; }
+    <partial name="_ListToolbar" model='("Apply for leave", Url.Action("Create")!, "Search my leave requests")' />
+
+    <div class="table-responsive">
+        <table class="table table-hover table-wide" id="listTable">
+            <thead>
+                <tr><th>Leave type</th><th>Dates</th><th class="text-end">Days</th><th>Reason</th><th>Status</th><th class="col-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Requests)
+                {
+                    var canCancel = item.Status == RequestStatus.Pending || (item.Status == RequestStatus.Approved && item.From > Model.Today);
+                    <tr data-from="@item.From.ToString("yyyy-MM-dd")" data-to="@item.To.ToString("yyyy-MM-dd")">
+                        <td class="fw-semibold">@item.LeaveTypeName@if (item.EnteredByAdmin) { <div class="person-sub">Entered by admin</div> }</td>
+                        <td>@LeaveText.Dates(item)</td>
+                        <td class="text-end">@item.NumberOfDays.ToString("0.#")</td>
+                        <td class="cell-reason">@item.Reason</td>
+                        <td><partial name="_RequestStatus" model="(item.Status, item.DeclineReason, item.DecidedByName)" /></td>
+                        <td class="col-actions">
+                            <div class="row-actions">
+                                @if (item.Status == RequestStatus.Pending)
+                                {
+                                    <button type="button" class="btn-icon edit" title="Edit" aria-label="Edit this request" data-modal-url="@Url.Action("Edit", new { id = item.Id })"><icon name="edit" /></button>
+                                }
+                                @if (canCancel)
+                                {
+                                    <form asp-action="Cancel" asp-route-id="@item.Id" method="post" data-confirm="Cancel your @item.LeaveTypeName for @LeaveText.Dates(item)?" data-confirm-label="Yes, cancel it">
+                                        <button type="submit" class="btn-icon delete" title="Cancel request" aria-label="Cancel this request"><icon name="x" /></button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Requests.Count > 0 ? "hidden" : null)>No leave requests found.</p>
+</div>

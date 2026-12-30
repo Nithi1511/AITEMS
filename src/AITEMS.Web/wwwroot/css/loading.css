@@ -1,0 +1,70 @@
+/* The global loading indicator (see Views/Shared/_Loading.cshtml and js/loading.js). Used by every layout. */
+.ait-loading {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    display: grid;
+    place-items: center;
+    background: rgba(36, 31, 71, .28);
+    -webkit-backdrop-filter: blur(3px);
+    backdrop-filter: blur(3px);
+    opacity: 0;
+    /* A short wait before it appears, so quick pages do not flash it. */
+    transition: opacity .2s ease .25s;
+}
+.ait-loading[hidden] { display: none; }
+.ait-loading.is-visible { opacity: 1; }
+
+.ait-loading-card {
+    display: grid;
+    justify-items: center;
+    gap: 14px;
+    padding: 26px 34px 22px;
+    border-radius: 22px;
+    border: 1px solid rgba(255, 255, 255, .7);
+    /* glossy: a soft highlight over a near-white card */
+    background: linear-gradient(180deg, rgba(255, 255, 255, .98) 0%, rgba(246, 245, 251, .94) 100%);
+    box-shadow: 0 24px 60px rgba(36, 31, 71, .28), inset 0 1px 0 #fff;
+}
+
+.ait-loading-ring {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 76px;
+    height: 76px;
+}
+/* The spinning AIT gradient ring: a conic gradient with its middle cut out. */
+.ait-loading-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, rgba(194, 24, 122, 0) 0deg, #c2187a 110deg, #5b2a86 230deg, #4d4877 360deg);
+    -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+    mask: radial-gradient(farthest-side, transparent calc(100% - 6px), #000 calc(100% - 5px));
+    animation: ait-loading-spin .9s linear infinite;
+}
+.ait-loading-ring img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
+    animation: ait-loading-pulse 1.8s ease-in-out infinite;
+}
+
+.ait-loading-text {
+    font-size: .82rem;
+    font-weight: 600;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #4d4877;
+}
+
+@keyframes ait-loading-spin { to { transform: rotate(360deg); } }
+@keyframes ait-loading-pulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.9); opacity: .78; } }
+
+/* People who ask for less motion get a slow ring and a still logo. */
+@media (prefers-reduced-motion: reduce) {
+    .ait-loading-ring::before { animation-duration: 2.4s; }
+    .ait-loading-ring img { animation: none; }
+}

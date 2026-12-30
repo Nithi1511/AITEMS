@@ -1,0 +1,68 @@
+@using AITEMS.Domain.Enums
+@using AITEMS.Web.Models.Permissions
+@model PermissionApprovalsViewModel
+@{
+    ViewData["Title"] = "Permission Approvals";
+    var filters = new (string Label, bool Active)[]
+    {
+        ("Pending", Model.Status == RequestStatus.Pending),
+        ("Approved", Model.Status == RequestStatus.Approved),
+        ("Declined", Model.Status == RequestStatus.Declined),
+        ("Cancelled", Model.Status == RequestStatus.Cancelled),
+        ("All", Model.Status is null),
+    };
+}
+
+<div class="page-card">
+    <div class="list-toolbar">
+        <div class="list-search">
+            <icon name="search" />
+            <input type="search" class="form-control" placeholder="Search by employee or date" aria-label="Search by employee or date" data-table-filter="#listTable">
+        </div>
+        <partial name="_DateFilter" />
+        <nav class="filter-tabs ms-auto" aria-label="Status">
+            @foreach (var filter in filters)
+            {
+                <a class="filter-tab @(filter.Active ? "active" : "")" asp-action="Index" asp-route-status="@filter.Label" aria-current="@(filter.Active ? "true" : null)">@filter.Label</a>
+            }
+        </nav>
+        <partial name="_ExportMenu" model='(Model.Status?.ToString() ?? "All")' />
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover table-wide" id="listTable">
+            <thead>
+                <tr><th>Employee</th><th>Date</th><th>Time</th><th>Duration</th><th>Reason</th><th>Status</th><th class="col-actions">Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Requests)
+                {
+                    var canDecline = item.Status == RequestStatus.Pending || (item.Status == RequestStatus.Approved && Model.IsAdmin);
+                    <tr data-from="@item.Date.ToString("yyyy-MM-dd")" data-to="@item.Date.ToString("yyyy-MM-dd")">
+                        <td><div class="fw-semibold">@item.EmployeeName</div><div class="person-sub">@item.EmployeeCode · asked @item.AppliedAt.ToString("dd MMM yyyy")</div></td>
+                        <td>@item.Date.ToString("dd MMM yyyy")</td>
+                        <td>@PermissionText.Time(item)</td>
+                        <td>@PermissionText.Duration(item.DurationMinutes)</td>
+                        <td class="cell-reason">@item.Reason</td>
+                        <td><partial name="_RequestStatus" model="(item.Status, item.DeclineReason, item.DecidedByName)" /></td>
+                        <td class="col-actions">
+                            <div class="row-actions">
+                                @if (item.Status == RequestStatus.Pending)
+                                {
+                                    <form asp-action="Approve" asp-route-id="@item.Id" method="post" data-confirm="Approve the permission of @item.EmployeeName on @PermissionText.When(item)?" data-confirm-label="Approve">
+                                        <button type="submit" class="btn btn-sm btn-approve">Approve</button>
+                                    </form>
+                                }
+                                @if (canDecline)
+                                {
+                                    <button type="button" class="btn btn-sm btn-decline" data-modal-url="@Url.Action("Decline", new { id = item.Id })">Decline</button>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="list-empty" id="listEmpty" @(Model.Requests.Count > 0 ? "hidden" : null)>No @(Model.Status?.ToString().ToLowerInvariant()) permission requests found.</p>
+</div>

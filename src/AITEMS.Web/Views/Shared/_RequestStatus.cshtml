@@ -1,0 +1,16 @@
+@using AITEMS.Domain.Enums
+@model (RequestStatus Status, string? DeclineReason, string? DecidedByName)
+@* Status badge of a leave or permission request, with who decided it and why. *@
+<span class="badge-status @Model.Status.ToString().ToLowerInvariant()">@Model.Status</span>
+@if (Model.Status != RequestStatus.Pending && Model.DecidedByName is not null)
+{
+    <div class="person-sub">by @Model.DecidedByName</div>
+}
+@if (Model.Status == RequestStatus.Declined && !string.IsNullOrEmpty(Model.DeclineReason))
+{
+    @* Kept folded so a long reason does not stretch the row; a click (or tap) opens it. *@
+    <details class="decline-note">
+        <summary>View reason</summary>
+        <div class="decline-note-text">@Model.DeclineReason</div>
+    </details>
+}

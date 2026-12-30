@@ -1,0 +1,11 @@
+@model (string? PhotoPath, string Name, string Css)
+@* A round photo, or the person's initials when there is no photo. *@
+@if (!string.IsNullOrEmpty(Model.PhotoPath))
+{
+    <img class="avatar @Model.Css" src="@Url.Content(Model.PhotoPath)" alt="">
+}
+else
+{
+    var initials = string.Concat(Model.Name.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => char.ToUpperInvariant(p[0])));
+    <span class="avatar avatar-initials @Model.Css" aria-hidden="true">@initials</span>
+}

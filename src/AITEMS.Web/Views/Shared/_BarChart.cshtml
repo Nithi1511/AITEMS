@@ -1,0 +1,48 @@
+@model AITEMS.Web.Models.Dashboard.BarChartModel
+@* A small single-series bar chart, one bar per month. Hover or tab to a bar for its value; the same figures are in the table below it. *@
+<figure class="chart page-card">
+    <figcaption>
+        <h2 class="page-card-title mb-0">@Model.Title</h2>
+        <p class="chart-caption">@Model.Caption</p>
+    </figcaption>
+
+    @if (Model.IsEmpty)
+    {
+        <p class="chart-empty">@Model.EmptyText</p>
+    }
+    else
+    {
+        <div class="chart-body">
+            <div class="chart-y" aria-hidden="true">
+                @foreach (var tick in Model.Ticks) { <span>@tick</span> }
+            </div>
+            <div class="chart-area">
+                @foreach (var bar in Model.Bars)
+                {
+                    var height = bar.Percent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+                    <div class="chart-col" tabindex="0" aria-label="@bar.FullLabel: @bar.ValueText">
+                        <span class="chart-bar" style="height:@height%"></span>
+                        <span class="chart-tip" style="bottom:calc(@height% + 8px)"><strong>@bar.ValueText</strong> @bar.FullLabel</span>
+                    </div>
+                }
+            </div>
+            <div></div>
+            <div class="chart-x" aria-hidden="true">
+                @foreach (var bar in Model.Bars) { <span>@bar.Label</span> }
+            </div>
+        </div>
+
+        <details class="chart-table">
+            <summary>View as table</summary>
+            <table class="table table-sm mb-0">
+                <thead><tr><th>Month</th><th class="text-end">@Model.ValueHeading</th></tr></thead>
+                <tbody>
+                    @foreach (var bar in Model.Bars)
+                    {
+                        <tr><td>@bar.FullLabel</td><td class="text-end">@bar.ValueText</td></tr>
+                    }
+                </tbody>
+            </table>
+        </details>
+    }
+</figure>

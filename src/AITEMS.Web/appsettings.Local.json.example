@@ -1,0 +1,15 @@
+{
+  "Seed": {
+    "Admin": {
+      "UserName": "admin@example.com",
+      "Password": "choose-a-strong-password",
+      "FirstName": "System",
+      "LastName": "Admin",
+      "EmployeeCode": "ADMIN001"
+    },
+    "SampleData": {
+      "Enabled": true,
+      "Password": "choose-a-password-for-the-sample-employees"
+    }
+  }
+}

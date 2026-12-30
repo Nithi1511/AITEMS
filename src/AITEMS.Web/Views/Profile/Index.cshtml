@@ -1,0 +1,85 @@
+@model AITEMS.Web.Models.Employees.ProfileViewModel
+@{
+    ViewData["Title"] = "My profile";
+    var e = Model.Employee;
+}
+
+<div class="profile-grid">
+    <div class="page-card profile-side">
+        <partial name="_Avatar" model='(e.PhotoPath, e.FullName, "avatar-xl")' />
+        <h2 class="page-card-title mt-3 mb-0">@e.FullName</h2>
+        <p class="text-muted-ait">@e.DesignationName · @e.DepartmentName</p>
+
+        <form asp-action="Photo" method="post" enctype="multipart/form-data" class="mt-2">
+            <label class="btn btn-outline-primary btn-sm mb-0">
+                Change photo
+                <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" hidden data-crop-photo="#photoCropModal" data-max-bytes="@AITEMS.Web.Services.ProfilePhotoStore.MaxBytes" />
+            </label>
+        </form>
+        @if (e.PhotoPath is not null)
+        {
+            <form asp-action="RemovePhoto" method="post" class="mt-2">
+                <button type="submit" class="btn btn-link btn-sm text-muted-ait">Remove photo</button>
+            </form>
+        }
+        <p class="form-text">JPG, PNG or WebP. You can position and zoom the photo before it is saved.</p>
+    </div>
+
+    <div>
+        <div class="page-card">
+            <h2 class="page-card-title">My details</h2>
+            <partial name="_EmployeeFacts" model="(e, Model.Age)" />
+            <p class="form-text mb-0 mt-3">To change anything other than your phone number, address or photo, ask an admin.</p>
+        </div>
+
+        <div class="page-card">
+            <h2 class="page-card-title">Contact details</h2>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <form asp-action="Index" method="post" novalidate class="app-form">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label asp-for="Phone" class="form-label">Phone number</label>
+                        <input asp-for="Phone" class="form-control" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" />
+                        <span asp-validation-for="Phone" class="text-danger small"></span>
+                    </div>
+                    <div class="col-md-8">
+                        <label asp-for="Address" class="form-label">Address</label>
+                        <input asp-for="Address" class="form-control" maxlength="500" autocomplete="street-address" />
+                        <span asp-validation-for="Address" class="text-danger small"></span>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@* The crop step: shown after a photo is chosen. photo-crop.js draws the picture and uploads the chosen square. *@
+<div class="modal fade" id="photoCropModal" tabindex="-1" aria-labelledby="photoCropTitle" aria-hidden="true" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title-ait" id="photoCropTitle">Position your photo</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="crop-stage" tabindex="0" role="img" aria-label="Photo preview. Drag, or use the arrow keys, to move the photo.">
+                    <canvas></canvas>
+                </div>
+                <div class="crop-zoom">
+                    <label for="photoCropZoom" class="form-label mb-0">Zoom</label>
+                    <input type="range" class="form-range" id="photoCropZoom" min="1" max="4" step="0.01" value="1" />
+                </div>
+                <p class="form-text mb-0">Drag the photo to move it. The part inside the circle becomes your profile photo.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-primary" data-crop-save>Use this photo</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/photo-crop.js" asp-append-version="true"></script>
+}

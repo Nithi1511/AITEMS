@@ -1,0 +1,20 @@
+@model AITEMS.Application.Employees.EmployeeProfile
+<div data-modal-size="lg">
+    <div class="modal-header">
+        <div class="person">
+            <partial name="_Avatar" model='(Model.PhotoPath, Model.FullName, "avatar-lg")' />
+            <div>
+                <h2 class="modal-title-ait">@Model.FullName</h2>
+                <div class="person-sub">@Model.DesignationName · @Model.DepartmentName</div>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+        <partial name="_EmployeeFacts" model='(Model, (int?)ViewData["Age"])' />
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" data-modal-url="@Url.Action("Edit", new { id = Model.Id })">Edit</button>
+    </div>
+</div>
