@@ -52,7 +52,7 @@ In Development the app creates the `AITEMS` database on LocalDB, applies migrati
 Set `Seed:SampleData:Enabled` to `true` and `Seed:SampleData:Password` to a password of your choice (in `appsettings.Local.json`).
 On the next start the app creates a sample company: 3 departments, 8 designations, 3 leave types, 7 employees (two of them managers),
 and leave and permission requests in every state, dated around today. All sample employees sign in with that one password;
-their user names are `firstname.lastname@aitems.local` (for example `meena.iyer@aitems.local`).
+their user names are `firstname.lastname@aitems.local`.
 
 The setting is an on/off switch, applied each time the app starts (only together with `Database:InitialiseOnStartup`):
 
